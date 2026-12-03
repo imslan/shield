@@ -1,0 +1,17 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shield.py, install.sh, categories.json
+        run: |
+          python3 -m py_compile shield.py
+          bash -n install.sh
+          python3 -c 'import json; c = json.load(open("categories.json")); assert "gov" in c["lists"]'
+          python3 shield.py --version

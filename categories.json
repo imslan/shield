@@ -1,0 +1,150 @@
+{
+  "_readme": [
+    "Описание списков сетей shield. Сервер собирает по нему списки сам (shield update) и подтягивает",
+    "свежую версию этого файла из репозитория при каждом обновлении.",
+    "Компания (item): asn — анонсированные префиксы (RIPEstat); org — все inetnum/inet6num организации в базе RIPE;",
+    "cidr — сети вручную, допускаются крупные (IPv4 от /8, IPv6 от /16); domains — адреса доменов: если адрес в известной",
+    "сети компании — сам адрес, если в неизвестной российской — его /24 (IPv6 /64), если зарубежный — сам адрес;",
+    "url — готовые списки; country — все сети страны (статистика RIPE NCC); exclude — что вычесть;",
+    "big — разрешить организацию больше 512 тыс. адресов; optional — сбой источника не считается ошибкой.",
+    "Список: min — меньше сетей значит сбой (остаётся прежний список); include — объединить с другими списками.",
+    "never — сети, которые не попадают ни в один список (публичные DNS, Cloudflare)."
+  ],
+  "updated": "2026-12-01.2",
+  "never": [
+    "1.1.1.0/24", "1.0.0.0/24", "8.8.8.0/24", "8.8.4.0/24", "9.9.9.0/24", "149.112.112.0/24",
+    "208.67.222.0/24", "208.67.220.0/24", "2606:4700:4700::/48", "2001:4860:4860::/48", "2620:fe::/48", "173.245.48.0/20",
+    "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20",
+    "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14",
+    "172.64.0.0/13", "131.0.72.0/22", "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32",
+    "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32"
+  ],
+  "lists": {
+    "gov": {
+      "min": 500,
+      "items": {
+        "C24Be AS_Network_List": {"url": ["https://raw.githubusercontent.com/C24Be/AS_Network_List/main/blacklists/blacklist.txt"]}
+      }
+    },
+    "vk": {
+      "min": 100,
+      "items": {
+        "C24Be AS_Network_List (VK)": {"url": ["https://raw.githubusercontent.com/C24Be/AS_Network_List/main/blacklists/blacklist-vk.txt"]},
+        "VK (ASN и сети организации)": {"asn": [47764, 47541, 47542, 28709, 49797, 49988, 57973, 60863, 62243, 199295, 207581, 207970, 211963, 213235], "org": ["ORG-LLCn4-RIPE", "ORG-OL67-RIPE", "ORG-VL47-RIPE"], "domains": ["vk.com", "vk.ru", "max.ru", "ok.ru", "mail.ru", "dzen.ru", "rustore.ru", "vkplay.ru"]}
+      }
+    },
+    "ru-gov": {
+      "min": 20,
+      "items": {
+        "Электронное правительство (Ростелеком)": {"asn": [196747, 34137]},
+        "Госуслуги / ЕСИА": {"domains": ["gosuslugi.ru", "www.gosuslugi.ru", "esia.gosuslugi.ru", "lk.gosuslugi.ru", "pos.gosuslugi.ru"]},
+        "ФНС": {"domains": ["nalog.gov.ru", "www.nalog.gov.ru", "nalog.ru", "lkfl2.nalog.ru", "lkip2.nalog.ru", "lkul.nalog.ru", "service.nalog.ru"]},
+        "Правительство, Кремль, Минцифры, МВД": {"domains": ["government.ru", "kremlin.ru", "digital.gov.ru", "xn--b1aew.xn--p1ai", "xn--90adear.xn--p1ai", "rkn.gov.ru"]},
+        "СФР": {"asn": [34851, 199922], "org": ["ORG-PFR1-RIPE"], "domains": ["sfr.gov.ru"]},
+        "Москва (mos.ru)": {"asn": [8901], "org": ["ORG-MMO1-RIPE"], "domains": ["mos.ru", "www.mos.ru", "login.mos.ru"]},
+        "ГРЧЦ / РКН": {"asn": [61280, 213853], "org": ["ORG-CSFG1-RIPE"]},
+        "РЖД": {"asn": [20702, 28991], "org": ["ORG-CSSo1-RIPE"], "domains": ["rzd.ru", "www.rzd.ru", "pass.rzd.ru", "ticket.rzd.ru"]},
+        "Почта России": {"asn": [49002], "org": ["ORG-FRP1-RIPE"], "domains": ["pochta.ru", "www.pochta.ru"]},
+        "НИИ «Восход»": {"asn": [49186], "org": ["ORG-FSIR1-RIPE"]},
+        "Банк России": {"asn": [8904], "org": ["ORG-BoR1-RIPE"], "domains": ["cbr.ru", "www.cbr.ru"]},
+        "НСПК / СБП / Мир": {"asn": [21292, 41185, 41187, 50339, 60967], "org": ["ORG-NJ21-RIPE", "ORG-NSOP1-RIPE"], "domains": ["nspk.ru", "qr.nspk.ru", "sbp.nspk.ru"]}
+      }
+    },
+    "ru-banks": {
+      "min": 20,
+      "items": {
+        "Сбер": {"asn": [33844, 35237, 43396, 44408, 45000, 47457, 48826, 58112, 60122, 205161, 206673], "org": ["ORG-SORP1-RIPE", "ORG-SL622-RIPE"], "domains": ["sberbank.ru", "www.sberbank.ru", "online.sberbank.ru", "id.sber.ru", "sber.ru"]},
+        "Т-Банк": {"asn": [43399, 28712, 12686, 34147], "org": ["ORG-TBJ1-RIPE"], "domains": ["tbank.ru", "www.tbank.ru", "id.tbank.ru"]},
+        "Альфа-Банк": {"asn": [15632, 35013, 59840, 208811], "org": ["ORG-AMR1-RIPE"], "domains": ["alfabank.ru", "web.alfabank.ru"]},
+        "ВТБ": {"asn": [24823, 34662, 41226, 41430, 41551, 45003, 51418, 60702, 216062], "org": ["ORG-GA18-RIPE"], "domains": ["vtb.ru", "www.vtb.ru", "online.vtb.ru"]},
+        "Газпромбанк": {"asn": [35022, 48033, 51536], "org": ["ORG-GPB1-RIPE", "ORG-GPBK1-RIPE", "ORG-JBIE2-RIPE"], "domains": ["gazprombank.ru", "www.gazprombank.ru"]},
+        "ПСБ": {"asn": [42231, 42554, 42758, 43095, 50853, 57482, 197340], "org": ["ORG-PSB3-RIPE"], "domains": ["psbank.ru", "www.psbank.ru"]},
+        "Совкомбанк": {"asn": [43600], "org": ["ORG-PS432-RIPE"], "domains": ["sovcombank.ru", "halvacard.ru"]},
+        "Райффайзенбанк": {"asn": [31174], "org": ["ORG-ZR6-RIPE"], "domains": ["raiffeisen.ru", "www.raiffeisen.ru"]},
+        "ЮMoney": {"asn": [43247], "org": ["ORG-PYL1-RIPE"], "domains": ["yoomoney.ru"]},
+        "Ozon Банк": {"asn": [207986], "org": ["ORG-LEB1-RIPE"], "domains": ["finance.ozon.ru"]}
+      }
+    },
+    "ru-market": {
+      "min": 20,
+      "items": {
+        "Ozon": {"asn": [44386], "org": ["ORG-LIS21-RIPE"], "domains": ["ozon.ru", "www.ozon.ru", "api.ozon.ru", "seller.ozon.ru"]},
+        "Wildberries / RWB": {"asn": [49053, 57073, 201512, 201513, 211517, 213105, 215070], "org": ["ORG-LW30-RIPE"], "domains": ["wildberries.ru", "www.wildberries.ru", "wb.ru", "card.wb.ru"]},
+        "Авито": {"asn": [201012], "org": ["ORG-KEL1-RIPE"], "domains": ["avito.ru", "www.avito.ru", "m.avito.ru"]},
+        "Мегамаркет": {"asn": [49679], "org": ["ORG-ML129-RIPE"], "domains": ["megamarket.ru"]},
+        "X5 (Пятёрочка, Перекрёсток)": {"asn": [44704, 198027, 215810], "org": ["ORG-PL481-RIPE", "ORG-XCCL1-RIPE"], "domains": ["5ka.ru", "www.perekrestok.ru", "x5.ru", "vprok.ru"]},
+        "Магнит / Тандер, Магнит Маркет": {"asn": [57319, 60691], "org": ["ORG-JA616-RIPE"], "domains": ["magnit.ru", "mm.ru"]},
+        "Лента / Утконос": {"asn": [49012, 201394], "org": ["ORG-LL328-RIPE"], "domains": ["lenta.com", "utkonos.ru"]},
+        "ВкусВилл": {"asn": [213506], "org": ["ORG-VJ99-RIPE"], "domains": ["vkusvill.ru"]},
+        "Самокат, Купер": {"domains": ["samokat.ru", "kuper.ru"]},
+        "О'КЕЙ": {"asn": [60832], "org": ["ORG-OLLC1-RIPE"], "domains": ["okeydostavka.ru"]},
+        "Ашан": {"asn": [204696], "domains": ["auchan.ru", "www.auchan.ru"]},
+        "Ситилинк": {"asn": [206904], "org": ["ORG-CA2335-RIPE"], "domains": ["citilink.ru"]},
+        "DNS": {"asn": [57898], "org": ["ORG-DNSS1-RIPE"], "domains": ["dns-shop.ru", "www.dns-shop.ru"]},
+        "Спортмастер": {"asn": [57512], "org": ["ORG-SPMS2-RIPE"], "domains": ["sportmaster.ru", "www.sportmaster.ru"]},
+        "Lamoda": {"asn": [57906], "org": ["ORG-KL170-RIPE"], "domains": ["lamoda.ru", "www.lamoda.ru"]},
+        "Metro": {"asn": [34381], "domains": ["online.metro-cc.ru"]},
+        "М.Видео, Эльдорадо, Лемана Про, ВсеИнструменты, Детский мир": {"domains": ["mvideo.ru", "www.mvideo.ru", "eldorado.ru", "lemanapro.ru", "vseinstrumenti.ru", "www.vseinstrumenti.ru", "detmir.ru", "www.detmir.ru"]}
+      }
+    },
+    "ru-food": {
+      "min": 3,
+      "items": {
+        "Burger King (Бургер Рус)": {"asn": [205963], "org": ["ORG-BRL6-RIPE"], "domains": ["burgerkingrus.ru"]},
+        "Rostic's": {"domains": ["rostics.ru", "www.rostics.ru"]},
+        "Вкусно — и точка": {"domains": ["vkusnoitochka.ru"]},
+        "Додо Пицца": {"domains": ["dodopizza.ru"]},
+        "Теремок, Тануки, Шоколадница, Якитория, Cofix": {"domains": ["teremok.ru", "tanuki.ru", "shoko.ru", "yakitoriya.ru", "cofix.global"]},
+        "Деливери, Яндекс Еда": {"domains": ["market-delivery.yandex.ru", "eda.yandex.ru"]}
+      }
+    },
+    "ru-tech": {
+      "min": 50,
+      "items": {
+        "Яндекс": {"asn": [13238, 44534, 215109], "org": ["ORG-YA1-RIPE"], "domains": ["yandex.ru", "ya.ru", "mc.yandex.ru", "startup.mobile.yandex.net", "report.appmetrica.yandex.net", "redirect.appmetrica.yandex.com"]},
+        "Яндекс Облако": {"asn": [200350, 210656, 215013], "org": ["ORG-YL62-RIPE"]},
+        "Яндекс Телеком": {"asn": [202611, 213952], "org": ["ORG-YCTL2-RIPE"]},
+        "Cloud.ru (Сбер)": {"asn": [208677], "org": ["ORG-CTL61-RIPE"]},
+        "Касперский": {"asn": [209030], "org": ["ORG-KL28-RIPE"], "domains": ["kaspersky.ru", "www.kaspersky.ru"]},
+        "2ГИС": {"asn": [197482], "org": ["ORG-DGIS1-RIPE"], "domains": ["2gis.ru"]},
+        "HeadHunter": {"asn": [47724, 59601], "org": ["ORG-LLCH3-RIPE"], "domains": ["hh.ru"]},
+        "Рамблер": {"asn": [24638, 42481, 44696, 57306], "org": ["ORG-RT4-RIPE"], "domains": ["rambler.ru", "www.rambler.ru"]},
+        "Литрес": {"asn": [61306], "org": ["ORG-LA474-RIPE"], "domains": ["litres.ru", "www.litres.ru"]},
+        "Туту, ЦИАН, Гисметео": {"domains": ["tutu.ru", "www.tutu.ru", "cian.ru", "www.cian.ru", "gismeteo.ru", "www.gismeteo.ru"]}
+      }
+    },
+    "ru-media": {
+      "min": 10,
+      "items": {
+        "Газпром-Медиа": {"asn": [57649], "domains": ["rutube.ru", "premier.one", "more.tv", "matchtv.ru"]},
+        "ivi": {"asn": [57629], "org": ["ORG-LI90-RIPE"], "domains": ["ivi.ru", "www.ivi.ru"]},
+        "Okko": {"asn": [211609], "org": ["ORG-OL219-RIPE"], "domains": ["okko.tv"]},
+        "Start": {"asn": [213075], "org": ["ORG-SL974-RIPE"], "domains": ["start.ru"]},
+        "Premier": {"asn": [47258], "org": ["ORG-JPK3-RIPE"]},
+        "НМГ, Первый канал, НТВ, РЕН ТВ": {"asn": [207321, 204630, 208640, 41681, 212075], "org": ["ORG-CORW1-RIPE", "ORG-NTV1-RIPE", "ORG-LATC1-RIPE"], "domains": ["1tv.ru", "www.1tv.ru", "ntv.ru", "ren.tv"]},
+        "ВГТРК": {"asn": [25292], "org": ["ORG-ASTa1-RIPE"], "domains": ["smotrim.ru", "vgtrk.ru"]},
+        "Кинопоиск, Wink, Кион": {"domains": ["kinopoisk.ru", "www.kinopoisk.ru", "hd.kinopoisk.ru", "wink.ru", "kion.ru"]}
+      }
+    },
+    "ru-shield": {
+      "min": 50,
+      "items": {
+        "Qrator (HLL)": {"asn": [51115, 59467, 197068, 219306], "org": ["ORG-LA267-RIPE"]},
+        "Servicepipe": {"asn": [201706], "org": ["ORG-SL617-RIPE"]},
+        "DDoS-Guard": {"asn": [44556, 49612, 57724], "org": ["ORG-DL236-RIPE"]},
+        "StormWall": {"asn": [43298], "org": ["ORG-LSN4-RIPE"]},
+        "NGENIX (ООО «ССТ», Ростелеком)": {"asn": [34879, 204878, 205312], "org": ["ORG-CCT1-RIPE"]},
+        "CDNvideo": {"asn": [57363], "org": ["ORG-CL197-RIPE"]}
+      }
+    },
+    "ru-all": {
+      "min": 5000,
+      "include": ["vk", "ru-gov", "ru-banks", "ru-market", "ru-food", "ru-tech", "ru-media", "ru-shield"],
+      "items": {
+        "RIPE NCC: все сети страны RU": {"country": "RU"},
+        "mrixs/ru_asn_prefixes": {"url": ["https://raw.githubusercontent.com/mrixs/ru_asn_prefixes/master/ipv4_ru.txt", "https://raw.githubusercontent.com/mrixs/ru_asn_prefixes/master/ipv6_ru.txt"], "optional": true},
+        "C24Be: все сети РФ": {"url": ["https://raw.githubusercontent.com/C24Be/AS_Network_List/main/auto/all-ru-ipv4.txt", "https://raw.githubusercontent.com/C24Be/AS_Network_List/main/auto/all-ru-ipv6.txt"], "optional": true}
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# только локально
+AGENTS-HISTORY.md
+tests/
+docs/PLAN-*.md
