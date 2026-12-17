@@ -10,7 +10,7 @@
     "Список: min — меньше сетей значит сбой (остаётся прежний список); include — объединить с другими списками.",
     "never — сети, которые не попадают ни в один список (публичные DNS, Cloudflare)."
   ],
-  "updated": "2026-12-01.2",
+  "updated": "2026-12-17",
   "never": [
     "1.1.1.0/24", "1.0.0.0/24", "8.8.8.0/24", "8.8.4.0/24", "9.9.9.0/24", "149.112.112.0/24",
     "208.67.222.0/24", "208.67.220.0/24", "2606:4700:4700::/48", "2001:4860:4860::/48", "2620:fe::/48", "173.245.48.0/20",
@@ -36,25 +36,33 @@
     "ru-gov": {
       "min": 20,
       "items": {
-        "Электронное правительство (Ростелеком)": {"asn": [196747, 34137]},
-        "Госуслуги / ЕСИА": {"domains": ["gosuslugi.ru", "www.gosuslugi.ru", "esia.gosuslugi.ru", "lk.gosuslugi.ru", "pos.gosuslugi.ru"]},
+        "Электронное правительство (Ростелеком)": {"asn": [196747]},
+        "Госуслуги / ЕСИА": {"domains": ["gosuslugi.ru", "www.gosuslugi.ru", "esia.gosuslugi.ru", "lk.gosuslugi.ru", "pos.gosuslugi.ru", "dom.gosuslugi.ru", "gu-st.ru"]},
         "ФНС": {"domains": ["nalog.gov.ru", "www.nalog.gov.ru", "nalog.ru", "lkfl2.nalog.ru", "lkip2.nalog.ru", "lkul.nalog.ru", "service.nalog.ru"]},
         "Правительство, Кремль, Минцифры, МВД": {"domains": ["government.ru", "kremlin.ru", "digital.gov.ru", "xn--b1aew.xn--p1ai", "xn--90adear.xn--p1ai", "rkn.gov.ru"]},
         "СФР": {"asn": [34851, 199922], "org": ["ORG-PFR1-RIPE"], "domains": ["sfr.gov.ru"]},
-        "Москва (mos.ru)": {"asn": [8901], "org": ["ORG-MMO1-RIPE"], "domains": ["mos.ru", "www.mos.ru", "login.mos.ru"]},
+        "Москва (mos.ru)": {"asn": [8901], "org": ["ORG-MMO1-RIPE"], "domains": ["mos.ru", "www.mos.ru", "login.mos.ru", "transport.mos.ru", "parking.mos.ru"]},
         "ГРЧЦ / РКН": {"asn": [61280, 213853], "org": ["ORG-CSFG1-RIPE"]},
         "РЖД": {"asn": [20702, 28991], "org": ["ORG-CSSo1-RIPE"], "domains": ["rzd.ru", "www.rzd.ru", "pass.rzd.ru", "ticket.rzd.ru"]},
         "Почта России": {"asn": [49002], "org": ["ORG-FRP1-RIPE"], "domains": ["pochta.ru", "www.pochta.ru"]},
         "НИИ «Восход»": {"asn": [49186], "org": ["ORG-FSIR1-RIPE"]},
-        "Банк России": {"asn": [8904], "org": ["ORG-BoR1-RIPE"], "domains": ["cbr.ru", "www.cbr.ru"]},
-        "НСПК / СБП / Мир": {"asn": [21292, 41185, 41187, 50339, 60967], "org": ["ORG-NJ21-RIPE", "ORG-NSOP1-RIPE"], "domains": ["nspk.ru", "qr.nspk.ru", "sbp.nspk.ru"]}
+        "Банк России": {"asn": [8904, 209084], "org": ["ORG-BoR1-RIPE"], "domains": ["cbr.ru", "www.cbr.ru"]},
+        "НСПК / СБП / Мир": {"asn": [21292, 41185, 41187, 50339, 60967], "org": ["ORG-NJ21-RIPE", "ORG-NSOP1-RIPE"], "domains": ["nspk.ru", "qr.nspk.ru", "sbp.nspk.ru"]},
+        "Сайты органов власти (RSNet)": {"asn": [8291, 43797], "domains": ["duma.gov.ru", "council.gov.ru", "genproc.gov.ru", "mintrud.gov.ru", "roskazna.gov.ru"], "optional": true},
+        "Госзакупки, ФССП, Росреестр, ФТС, суды, МЧС, министерства": {"domains": ["zakupki.gov.ru", "torgi.gov.ru", "fssp.gov.ru", "rosreestr.gov.ru", "customs.gov.ru", "sudrf.ru", "mchs.gov.ru", "economy.gov.ru", "minfin.gov.ru"]},
+        "ЦИК": {"domains": ["cikrf.ru", "izbirkom.ru"]},
+        "Минздрав, ФОМС, ФАС": {"asn": [57145, 62422, 199148], "domains": ["minzdrav.gov.ru", "ffoms.gov.ru", "fas.gov.ru"], "optional": true},
+        "Работа России, Роструд, Госключ": {"domains": ["trudvsem.ru", "rostrud.gov.ru", "goskey.ru"]},
+        "Честный знак (ЦРПТ)": {"asn": [56565], "domains": ["crpt.ru", "markirovka.crpt.ru", "xn--80ajghhoc2aj1c8b.xn--p1ai"], "optional": true},
+        "Московская область, Санкт-Петербург": {"asn": [203725], "domains": ["mosreg.ru", "uslugi.mosreg.ru", "gu.spb.ru"], "optional": true},
+        "Торговые площадки: Росэлторг, РТС-тендер, Сбербанк-АСТ": {"asn": [42974, 59673, 203203], "domains": ["roseltorg.ru", "rts-tender.ru", "sberbank-ast.ru"], "optional": true}
       }
     },
     "ru-banks": {
       "min": 20,
       "items": {
-        "Сбер": {"asn": [33844, 35237, 43396, 44408, 45000, 47457, 48826, 58112, 60122, 205161, 206673], "org": ["ORG-SORP1-RIPE", "ORG-SL622-RIPE"], "domains": ["sberbank.ru", "www.sberbank.ru", "online.sberbank.ru", "id.sber.ru", "sber.ru"]},
-        "Т-Банк": {"asn": [43399, 28712, 12686, 34147], "org": ["ORG-TBJ1-RIPE"], "domains": ["tbank.ru", "www.tbank.ru", "id.tbank.ru"]},
+        "Сбер": {"asn": [33844, 35237, 43396, 44408, 45000, 47457, 48826, 58112, 60122, 205161, 206673], "org": ["ORG-SORP1-RIPE", "ORG-SL622-RIPE"], "domains": ["sberbank.ru", "www.sberbank.ru", "online.sberbank.ru", "id.sber.ru", "sber.ru", "salute.sber.ru", "sberhealth.ru", "domclick.ru"]},
+        "Т-Банк": {"asn": [43399, 28712, 12686, 34147], "org": ["ORG-TBJ1-RIPE"], "domains": ["tbank.ru", "www.tbank.ru", "id.tbank.ru", "cdn-tinkoff.ru", "www.cdn-tinkoff.ru"]},
         "Альфа-Банк": {"asn": [15632, 35013, 59840, 208811], "org": ["ORG-AMR1-RIPE"], "domains": ["alfabank.ru", "web.alfabank.ru"]},
         "ВТБ": {"asn": [24823, 34662, 41226, 41430, 41551, 45003, 51418, 60702, 216062], "org": ["ORG-GA18-RIPE"], "domains": ["vtb.ru", "www.vtb.ru", "online.vtb.ru"]},
         "Газпромбанк": {"asn": [35022, 48033, 51536], "org": ["ORG-GPB1-RIPE", "ORG-GPBK1-RIPE", "ORG-JBIE2-RIPE"], "domains": ["gazprombank.ru", "www.gazprombank.ru"]},
@@ -62,7 +70,25 @@
         "Совкомбанк": {"asn": [43600], "org": ["ORG-PS432-RIPE"], "domains": ["sovcombank.ru", "halvacard.ru"]},
         "Райффайзенбанк": {"asn": [31174], "org": ["ORG-ZR6-RIPE"], "domains": ["raiffeisen.ru", "www.raiffeisen.ru"]},
         "ЮMoney": {"asn": [43247], "org": ["ORG-PYL1-RIPE"], "domains": ["yoomoney.ru"]},
-        "Ozon Банк": {"asn": [207986], "org": ["ORG-LEB1-RIPE"], "domains": ["finance.ozon.ru"]}
+        "Ozon Банк": {"asn": [207986], "org": ["ORG-LEB1-RIPE"], "domains": ["finance.ozon.ru"]},
+        "Россельхозбанк": {"asn": [41615], "domains": ["rshb.ru", "online.rshb.ru"], "optional": true},
+        "МКБ": {"asn": [39267, 50464, 202273], "domains": ["mkb.ru", "online.mkb.ru"], "optional": true},
+        "ДОМ.РФ": {"asn": [35083, 60343], "domains": ["domrfbank.ru", "xn--d1aqf.xn--p1ai"], "optional": true},
+        "Уралсиб": {"asn": [20872, 21252, 198609], "domains": ["uralsib.ru"], "optional": true},
+        "МТС Банк": {"asn": [51771, 58100], "domains": ["mtsbank.ru", "online.mtsbank.ru"], "optional": true},
+        "Ак Барс": {"asn": [201757], "domains": ["akbars.ru"], "optional": true},
+        "Ренессанс Банк": {"asn": [34802], "domains": ["rencredit.ru"], "optional": true},
+        "ЮниКредит Банк": {"asn": [51721], "domains": ["unicreditbank.ru"], "optional": true},
+        "Банк Санкт-Петербург": {"asn": [24913, 39254], "domains": ["bspb.ru"], "optional": true},
+        "УБРиР": {"asn": [47740], "domains": ["ubrr.ru"], "optional": true},
+        "Русский Стандарт": {"asn": [35102], "domains": ["rsb.ru"], "optional": true},
+        "Точка, Модульбанк": {"asn": [49729, 214283], "domains": ["tochka.com", "modulbank.ru"], "optional": true},
+        "ОТП Банк": {"asn": [39688], "domains": ["otpbank.ru"], "optional": true},
+        "Авангард, Абсолют, Зенит, Локо-Банк": {"asn": [31462, 34098, 35469, 51811], "domains": ["avangard.ru", "absolutbank.ru", "zenit.ru", "lockobank.ru"], "optional": true},
+        "Синара, Центр-инвест, Новикомбанк": {"asn": [43526, 50141, 208177], "domains": ["sinara.ru", "centrinvest.ru", "novikom.ru"], "optional": true},
+        "QIWI": {"asn": [43973, 49644, 57570], "domains": ["qiwi.com"], "optional": true},
+        "Московская биржа, Финуслуги": {"asn": [48009], "domains": ["moex.com", "www.moex.com", "finuslugi.ru"], "optional": true},
+        "Банки.ру, Сравни, НБКИ, Robokassa": {"domains": ["banki.ru", "www.banki.ru", "sravni.ru", "www.sravni.ru", "nbki.ru", "robokassa.ru"]}
       }
     },
     "ru-market": {
@@ -70,60 +96,88 @@
       "items": {
         "Ozon": {"asn": [44386], "org": ["ORG-LIS21-RIPE"], "domains": ["ozon.ru", "www.ozon.ru", "api.ozon.ru", "seller.ozon.ru"]},
         "Wildberries / RWB": {"asn": [49053, 57073, 201512, 201513, 211517, 213105, 215070], "org": ["ORG-LW30-RIPE"], "domains": ["wildberries.ru", "www.wildberries.ru", "wb.ru", "card.wb.ru"]},
-        "Авито": {"asn": [201012], "org": ["ORG-KEL1-RIPE"], "domains": ["avito.ru", "www.avito.ru", "m.avito.ru"]},
+        "Авито": {"asn": [201012], "org": ["ORG-KEL1-RIPE"], "domains": ["avito.ru", "www.avito.ru", "m.avito.ru", "00.img.avito.st"]},
         "Мегамаркет": {"asn": [49679], "org": ["ORG-ML129-RIPE"], "domains": ["megamarket.ru"]},
-        "X5 (Пятёрочка, Перекрёсток)": {"asn": [44704, 198027, 215810], "org": ["ORG-PL481-RIPE", "ORG-XCCL1-RIPE"], "domains": ["5ka.ru", "www.perekrestok.ru", "x5.ru", "vprok.ru"]},
+        "X5 (Пятёрочка, Перекрёсток)": {"asn": [44704, 198027, 215810], "org": ["ORG-PL481-RIPE", "ORG-XCCL1-RIPE"], "domains": ["5ka.ru", "www.perekrestok.ru", "x5.ru", "vprok.ru", "chizhik.club"]},
         "Магнит / Тандер, Магнит Маркет": {"asn": [57319, 60691], "org": ["ORG-JA616-RIPE"], "domains": ["magnit.ru", "mm.ru"]},
         "Лента / Утконос": {"asn": [49012, 201394], "org": ["ORG-LL328-RIPE"], "domains": ["lenta.com", "utkonos.ru"]},
         "ВкусВилл": {"asn": [213506], "org": ["ORG-VJ99-RIPE"], "domains": ["vkusvill.ru"]},
-        "Самокат, Купер": {"domains": ["samokat.ru", "kuper.ru"]},
+        "Самокат, Купер": {"domains": ["samokat.ru", "kuper.ru", "sbermarket.ru"]},
         "О'КЕЙ": {"asn": [60832], "org": ["ORG-OLLC1-RIPE"], "domains": ["okeydostavka.ru"]},
         "Ашан": {"asn": [204696], "domains": ["auchan.ru", "www.auchan.ru"]},
         "Ситилинк": {"asn": [206904], "org": ["ORG-CA2335-RIPE"], "domains": ["citilink.ru"]},
         "DNS": {"asn": [57898], "org": ["ORG-DNSS1-RIPE"], "domains": ["dns-shop.ru", "www.dns-shop.ru"]},
         "Спортмастер": {"asn": [57512], "org": ["ORG-SPMS2-RIPE"], "domains": ["sportmaster.ru", "www.sportmaster.ru"]},
         "Lamoda": {"asn": [57906], "org": ["ORG-KL170-RIPE"], "domains": ["lamoda.ru", "www.lamoda.ru"]},
-        "Metro": {"asn": [34381], "domains": ["online.metro-cc.ru"]},
-        "М.Видео, Эльдорадо, Лемана Про, ВсеИнструменты, Детский мир": {"domains": ["mvideo.ru", "www.mvideo.ru", "eldorado.ru", "lemanapro.ru", "vseinstrumenti.ru", "www.vseinstrumenti.ru", "detmir.ru", "www.detmir.ru"]}
+        "Metro": {"asn": [34381, 204474], "domains": ["online.metro-cc.ru"]},
+        "М.Видео, Эльдорадо, Лемана Про, ВсеИнструменты, Детский мир": {"domains": ["mvideo.ru", "www.mvideo.ru", "eldorado.ru", "lemanapro.ru", "vseinstrumenti.ru", "www.vseinstrumenti.ru", "detmir.ru", "www.detmir.ru"]},
+        "М.Видео, Детский мир: свои сети": {"asn": [42661, 52047], "optional": true},
+        "Дикси": {"asn": [202760], "domains": ["dixy.ru"], "optional": true},
+        "Глобус": {"asn": [205324], "domains": ["globus.ru", "www.globus.ru"], "optional": true},
+        "Fix Price, Верный, Бристоль, Азбука Вкуса": {"domains": ["fix-price.com", "verno-info.ru", "bristol.ru", "av.ru"]},
+        "Л'Этуаль, Иль де Ботэ, Золотое Яблоко, Рив Гош, Подружка": {"asn": [198821, 200389, 208629, 210443], "domains": ["letu.ru", "www.letu.ru", "iledebeaute.ru", "goldapple.ru", "rivegauche.ru", "podrygka.ru"], "optional": true},
+        "Аптеки: Ригла, 36,6, Горздрав, ЕАптека, Apteka.ru, Здравсити, Столички": {"asn": [50218, 60553, 208977], "domains": ["rigla.ru", "www.rigla.ru", "366.ru", "gorzdrav.org", "eapteka.ru", "www.eapteka.ru", "apteka.ru", "zdravcity.ru", "stolichki.ru"], "optional": true},
+        "СДЭК": {"asn": [42524, 202250, 210787, 212211, 212214], "domains": ["cdek.ru", "www.cdek.ru"], "optional": true},
+        "DPD, ПЭК, Деловые Линии, Достависта": {"asn": [42762, 42972], "domains": ["dpd.ru", "www.dpd.ru", "pecom.ru", "dellin.ru", "www.dellin.ru", "dostavista.ru"], "optional": true},
+        "Sunlight, Sokolov, Gloria Jeans, O'STIN, Kari, ЦУМ": {"asn": [34597, 56741], "domains": ["sunlight.net", "sokolov.ru", "gloria-jeans.ru", "ostin.com", "kari.com", "tsum.ru", "www.tsum.ru"], "optional": true},
+        "Hoff, Петрович, Askona": {"domains": ["hoff.ru", "petrovich.ru", "askona.ru", "www.askona.ru"]},
+        "Лабиринт, Читай-город, Book24": {"asn": [60598], "domains": ["labirint.ru", "www.labirint.ru", "chitai-gorod.ru", "www.chitai-gorod.ru", "book24.ru"], "optional": true},
+        "Автодок, Emex": {"asn": [201498, 204159], "domains": ["autodoc.ru", "emex.ru"], "optional": true},
+        "Онлайн Трейд, Холодильник.ру, re:Store, Flowwow, Poizon": {"domains": ["onlinetrade.ru", "www.onlinetrade.ru", "holodilnik.ru", "www.holodilnik.ru", "re-store.ru", "flowwow.com", "poizon.ru"]}
       }
     },
     "ru-food": {
       "min": 3,
       "items": {
-        "Burger King (Бургер Рус)": {"asn": [205963], "org": ["ORG-BRL6-RIPE"], "domains": ["burgerkingrus.ru"]},
-        "Rostic's": {"domains": ["rostics.ru", "www.rostics.ru"]},
+        "Burger King (Бургер Рус)": {"asn": [205963], "org": ["ORG-BRL6-RIPE"], "domains": ["burgerkingrus.ru", "burgerking.ru"]},
+        "Rostic's": {"asn": [56686], "domains": ["rostics.ru", "www.rostics.ru", "kfc.ru"], "optional": true},
         "Вкусно — и точка": {"domains": ["vkusnoitochka.ru"]},
-        "Додо Пицца": {"domains": ["dodopizza.ru"]},
+        "Додо Пицца": {"domains": ["dodopizza.ru", "api.dodopizza.ru"]},
         "Теремок, Тануки, Шоколадница, Якитория, Cofix": {"domains": ["teremok.ru", "tanuki.ru", "shoko.ru", "yakitoriya.ru", "cofix.global"]},
-        "Деливери, Яндекс Еда": {"domains": ["market-delivery.yandex.ru", "eda.yandex.ru"]}
+        "Деливери, Яндекс Еда": {"domains": ["market-delivery.yandex.ru", "eda.yandex.ru"]},
+        "Фарфор, Il Патио, MYBOX": {"domains": ["farfor.ru", "ilpatio.ru", "mybox.ru"]}
       }
     },
     "ru-tech": {
       "min": 50,
       "items": {
-        "Яндекс": {"asn": [13238, 44534, 215109], "org": ["ORG-YA1-RIPE"], "domains": ["yandex.ru", "ya.ru", "mc.yandex.ru", "startup.mobile.yandex.net", "report.appmetrica.yandex.net", "redirect.appmetrica.yandex.com"]},
+        "Яндекс": {"asn": [13238, 44534, 208398, 215109], "org": ["ORG-YA1-RIPE"], "domains": ["yandex.ru", "ya.ru", "mc.yandex.ru", "startup.mobile.yandex.net", "report.appmetrica.yandex.net", "redirect.appmetrica.yandex.com"]},
         "Яндекс Облако": {"asn": [200350, 210656, 215013], "org": ["ORG-YL62-RIPE"]},
         "Яндекс Телеком": {"asn": [202611, 213952], "org": ["ORG-YCTL2-RIPE"]},
+        "Яндекс ОФД": {"asn": [207207], "optional": true},
         "Cloud.ru (Сбер)": {"asn": [208677], "org": ["ORG-CTL61-RIPE"]},
         "Касперский": {"asn": [209030], "org": ["ORG-KL28-RIPE"], "domains": ["kaspersky.ru", "www.kaspersky.ru"]},
-        "2ГИС": {"asn": [197482], "org": ["ORG-DGIS1-RIPE"], "domains": ["2gis.ru"]},
+        "2ГИС": {"asn": [197482], "org": ["ORG-DGIS1-RIPE"], "domains": ["2gis.ru", "2gis.com", "catalog.api.2gis.com", "tile2.maps.2gis.com"]},
         "HeadHunter": {"asn": [47724, 59601], "org": ["ORG-LLCH3-RIPE"], "domains": ["hh.ru"]},
         "Рамблер": {"asn": [24638, 42481, 44696, 57306], "org": ["ORG-RT4-RIPE"], "domains": ["rambler.ru", "www.rambler.ru"]},
         "Литрес": {"asn": [61306], "org": ["ORG-LA474-RIPE"], "domains": ["litres.ru", "www.litres.ru"]},
-        "Туту, ЦИАН, Гисметео": {"domains": ["tutu.ru", "www.tutu.ru", "cian.ru", "www.cian.ru", "gismeteo.ru", "www.gismeteo.ru"]}
+        "Туту, ЦИАН, Гисметео": {"domains": ["tutu.ru", "www.tutu.ru", "cian.ru", "www.cian.ru", "gismeteo.ru", "www.gismeteo.ru"]},
+        "Аэрофлот, Победа, S7, ЮТэйр": {"asn": [21231, 198716, 198817, 198877, 203627, 214951], "domains": ["aeroflot.ru", "www.aeroflot.ru", "pobeda.aero", "www.pobeda.aero", "flypobeda.ru", "s7.ru", "www.s7.ru", "utair.ru", "www.utair.ru"], "optional": true},
+        "Островок, OneTwoTrip, Суточно, Броневик": {"domains": ["ostrovok.ru", "onetwotrip.com", "www.onetwotrip.com", "sutochno.ru", "bronevik.com"]},
+        "SuperJob, Работа.ру": {"asn": [47652], "domains": ["superjob.ru", "www.superjob.ru", "rabota.ru", "www.rabota.ru"], "optional": true},
+        "Дром": {"domains": ["drom.ru", "www.drom.ru"]},
+        "Профи, YouDo": {"asn": [60580], "domains": ["profi.ru", "youdo.com"], "optional": true},
+        "Делимобиль, Ситидрайв, Whoosh, Максим": {"domains": ["delimobil.ru", "citydrive.ru", "whoosh.bike", "taximaxim.ru"]},
+        "1С, Битрикс24": {"asn": [61293], "domains": ["1c.ru", "bitrix24.ru", "www.bitrix24.ru"], "optional": true},
+        "Контур": {"asn": [41775, 49675, 50690, 197169, 201268], "domains": ["kontur.ru"], "optional": true},
+        "СБИС / Saby (Тензор)": {"asn": [39864, 208981, 215055], "domains": ["saby.ru", "sbis.ru", "online.sbis.ru"], "optional": true},
+        "Такском, Эвотор, OFD.ru": {"asn": [58097, 203907, 206955, 215259], "domains": ["taxcom.ru", "evotor.ru", "ofd.ru"], "optional": true},
+        "Счётчики и реклама: Mediascope, LiveInternet, AdRiver, Mindbox, Calltouch": {"asn": [52007, 52016], "domains": ["tns-counter.ru", "www.tns-counter.ru", "counter.yadro.ru", "liveinternet.ru", "adriver.ru", "ad.adriver.ru", "mindbox.ru", "calltouch.ru"], "optional": true}
       }
     },
     "ru-media": {
       "min": 10,
       "items": {
-        "Газпром-Медиа": {"asn": [57649], "domains": ["rutube.ru", "premier.one", "more.tv", "matchtv.ru"]},
+        "Газпром-Медиа": {"asn": [57649], "domains": ["rutube.ru", "bl.rutube.ru", "premier.one", "more.tv", "matchtv.ru"]},
         "ivi": {"asn": [57629], "org": ["ORG-LI90-RIPE"], "domains": ["ivi.ru", "www.ivi.ru"]},
         "Okko": {"asn": [211609], "org": ["ORG-OL219-RIPE"], "domains": ["okko.tv"]},
         "Start": {"asn": [213075], "org": ["ORG-SL974-RIPE"], "domains": ["start.ru"]},
-        "Premier": {"asn": [47258], "org": ["ORG-JPK3-RIPE"]},
-        "НМГ, Первый канал, НТВ, РЕН ТВ": {"asn": [207321, 204630, 208640, 41681, 212075], "org": ["ORG-CORW1-RIPE", "ORG-NTV1-RIPE", "ORG-LATC1-RIPE"], "domains": ["1tv.ru", "www.1tv.ru", "ntv.ru", "ren.tv"]},
-        "ВГТРК": {"asn": [25292], "org": ["ORG-ASTa1-RIPE"], "domains": ["smotrim.ru", "vgtrk.ru"]},
-        "Кинопоиск, Wink, Кион": {"domains": ["kinopoisk.ru", "www.kinopoisk.ru", "hd.kinopoisk.ru", "wink.ru", "kion.ru"]}
+        "НМГ, Первый канал, НТВ, РЕН ТВ": {"asn": [207321, 204630, 208640, 41681, 212075], "org": ["ORG-CORW1-RIPE", "ORG-NTV1-RIPE", "ORG-LATC1-RIPE"], "domains": ["1tv.ru", "www.1tv.ru", "kino.1tv.ru", "ntv.ru", "ren.tv"]},
+        "ВГТРК": {"asn": [25292], "org": ["ORG-ASTa1-RIPE"], "domains": ["smotrim.ru", "vgtrk.ru", "vesti.ru", "www.vesti.ru"]},
+        "Кинопоиск, Wink, Кион": {"domains": ["kinopoisk.ru", "www.kinopoisk.ru", "hd.kinopoisk.ru", "wink.ru", "kion.ru"]},
+        "СТС, ТНТ, Звезда, ТВЦ, Пятый канал, 360": {"asn": [48488, 48552], "domains": ["ctc.ru", "tnt-online.ru", "tvzvezda.ru", "tvc.ru", "5-tv.ru", "360.ru"], "optional": true},
+        "Триколор, НТВ-Плюс": {"asn": [205765], "domains": ["tricolor.ru", "ntvplus.ru"], "optional": true},
+        "Витрина ТВ, Смотрёшка, Лайм HD, Амедиатека, Звук": {"asn": [41718, 200976], "domains": ["vitrina.tv", "player.mediavitrina.ru", "smotreshka.tv", "limehd.tv", "www.amediateka.ru", "zvuk.com"], "optional": true}
       }
     },
     "ru-shield": {
@@ -134,7 +188,11 @@
         "DDoS-Guard": {"asn": [44556, 49612, 57724], "org": ["ORG-DL236-RIPE"]},
         "StormWall": {"asn": [43298], "org": ["ORG-LSN4-RIPE"]},
         "NGENIX (ООО «ССТ», Ростелеком)": {"asn": [34879, 204878, 205312], "org": ["ORG-CCT1-RIPE"]},
-        "CDNvideo": {"asn": [57363], "org": ["ORG-CL197-RIPE"]}
+        "CDNvideo": {"asn": [57363], "org": ["ORG-CL197-RIPE"]},
+        "EdgeCenter": {"asn": [210756], "optional": true},
+        "BI.ZONE": {"asn": [207104], "optional": true},
+        "Variti": {"asn": [42240, 60922, 64432], "optional": true},
+        "Mitigator (БИФИТ)": {"asn": [43048, 51464], "optional": true}
       }
     },
     "ru-all": {
