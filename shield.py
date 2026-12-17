@@ -37,7 +37,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from contextlib import closing
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 
 # ─── пути ────────────────────────────────────────────────────────────────────
 SELF = "/usr/local/bin/shield"
@@ -1204,10 +1204,9 @@ def missing_lists(names):
 
 
 def set_out(names):
-    """Включает набор категорий выхода. Недостающие списки сначала собирает."""
+    """Включает набор категорий выхода. Вызывается под Lock, поэтому сеть не трогает:
+    недостающие списки заранее собирает вызывающий (update_lists — вне Lock)."""
     names = norm_out(names)
-    if missing_lists(names):
-        update_lists()
     still = missing_lists(names)
     if still:
         raise RuntimeError("не удалось собрать списки: %s — проверьте shield update"
@@ -2446,10 +2445,10 @@ def cmd_status():
 
 def cmd_on(rest):
     interactive = sys.stdin.isatty() and "--yes" not in rest
+    if not read_cached("gov"):                 # до Lock: сборка может идти долго
+        info("Собираю списки — обычно 1–3 минуты…")
+        update_lists(say=info)
     with Lock():
-        if not read_cached("gov"):
-            info("Скачиваю списки AS_Network_List…")
-            update_lists()
         armed = interactive and arm_rollback(120)
         try:
             set_flag("enabled", True)
@@ -2468,7 +2467,7 @@ def cmd_on(rest):
         try:
             ans = input("  Новое подключение работает? 1) Да  2) Нет: ").strip().lower()
         except EOFError:
-            ans = "1"
+            ans = "2"                          # связь оборвалась — доступ не подтверждён
         if not load_config()["enabled"]:
             warn("Время вышло — защита была выключена автоматически. Включить снова: shield on")
             return 1
