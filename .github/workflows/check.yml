@@ -15,3 +15,4 @@ jobs:
           bash -n install.sh
           python3 -c 'import json; c = json.load(open("categories.json")); assert "gov" in c["lists"]'
           python3 shield.py --version
+          grep -q "^## $(python3 shield.py --version) " CHANGELOG.md

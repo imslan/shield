@@ -1,0 +1,36 @@
+name: release
+
+# Тег vX.Y.Z → релиз на GitHub с описанием из CHANGELOG.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Версия и описание
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          python3 -m py_compile shield.py
+          bash -n install.sh
+          test "$(python3 shield.py --version)" = "$v"
+          python3 - "$v" > notes.md <<'PY'
+          import re, sys
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## %s\b[^\n]*\n(.*?)(?=^## |\Z)" % re.escape(sys.argv[1]), text, re.S | re.M)
+          if not m or not m.group(1).strip():
+              sys.exit("в CHANGELOG.md нет раздела для версии " + sys.argv[1])
+          print(m.group(1).strip())
+          print("\nОбновление: меню `shield` → 8 → «Обновить shield» или команда `shield upgrade`. "
+                "Настройки, списки и статистика сохраняются.")
+          PY
+          cat notes.md
+      - name: Релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "shield ${GITHUB_REF_NAME#v}" --notes-file notes.md

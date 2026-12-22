@@ -32,12 +32,13 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import urllib.request
 from collections import Counter, defaultdict
 from contextlib import closing
 
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 
 # ─── пути ────────────────────────────────────────────────────────────────────
 SELF = "/usr/local/bin/shield"
@@ -67,6 +68,7 @@ LOG_IN, LOG_OUT = "shield-in: ", "shield-out: "
 REPO = "imslan/shield"
 BRANCH_FILE = APP_DIR + "/branch"         # ветка, с которой установлен shield (main или тестовая)
 BRANCH_RE = re.compile(r"^[A-Za-z0-9._-][A-Za-z0-9._/-]{0,63}$")
+CHANGELOG_FILE = "CHANGELOG.md"           # «что нового» по версиям — показывается перед обновлением
 
 # ─── источники данных для сборки списков ─────────────────────────────────────
 RIPESTAT_ASN = "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS%d&sourceapp=shield"
@@ -92,10 +94,10 @@ DESC = {"gov": "Сети госорганов, РКН, ГРЧЦ и сканер�
         "vk": "ВКонтакте, OK, Mail.ru, Max, Дзен, RuStore, VK Play, VK Cloud",
         "ru-gov": "Госуслуги, ФНС, mos.ru, СФР, РЖД, Почта, ЦБ, НСПК/СБП",
         "ru-banks": "Сбер, Т-Банк, Альфа, ВТБ, Газпромбанк, ПСБ, Совкомбанк, Райффайзен, ЮMoney",
-        "ru-market": "Ozon, Wildberries, Авито, X5, Магнит, Лента, ВкусВилл, Самокат, DNS, М.Видео",
+        "ru-market": "Ozon, Wildberries, Авито, X5, Магнит, Лента, ВкусВилл, DNS, М.Видео, аптеки, АЗС",
         "ru-food": "Rostic's, Burger King, Вкусно — и точка, Додо, Теремок, Тануки",
-        "ru-tech": "Яндекс (Облако, Метрика, AppMetrica), Cloud.ru, Касперский, 2ГИС, HH, Рамблер",
-        "ru-media": "Rutube, Кинопоиск, ivi, Okko, Wink, Premier, Кион, Start, телеканалы",
+        "ru-tech": "Яндекс (все сервисы, Облако, Метрика), Cloud.ru, Касперский, 2ГИС, BI.ZONE, HH",
+        "ru-media": "Rutube, Кинопоиск, ivi, Okko, Wink, Кион, Start, телеканалы, новостные издания",
         "ru-shield": "Qrator, Servicepipe, DDoS-Guard, StormWall, NGENIX, CDNvideo",
         "ru-all": "Все сети, зарегистрированные в России"}
 MIN_DEFAULT = {"gov": 100, "vk": 10, "ru-all": 3000}
@@ -860,14 +862,14 @@ def update_lists(force=False, say=lambda s: None, names=None):
         src = Sources()
         built = build_lists(catalog, src, names, say)
         try:
-            latest = latest_version()
+            latest, notes = check_latest()
         except Exception:
-            latest = None
+            latest, notes = None, None
         with Lock():
-            return commit_lists(catalog, src, built, force, say, latest)
+            return commit_lists(catalog, src, built, force, say, latest, notes)
 
 
-def commit_lists(catalog, src, built, force=False, say=lambda s: None, latest=None):
+def commit_lists(catalog, src, built, force=False, say=lambda s: None, latest=None, notes=None):
     cfg = load_config()
     done, errors, changed = {}, [], []
     ratio = float(cfg.get("min_keep_ratio", 0.5))
@@ -900,7 +902,8 @@ def commit_lists(catalog, src, built, force=False, say=lambda s: None, latest=No
                       "source": "сборка на сервере", "updated": now()}
     m = load_meta()
     m["warnings"] = src.warnings[:30]
-    m["latest"] = latest or m.get("latest")
+    if latest:
+        m["latest"], m["latest_notes"], m["latest_at"] = latest, notes or [], now()
     save_meta(m)
     if done:
         say("Применяю правила…")
@@ -1145,8 +1148,62 @@ def latest_version():
     return m.group(1) if m else None
 
 
+def release_notes(text, version):
+    """Пункты раздела «## X.Y.Z» из CHANGELOG.md — что нового в версии."""
+    out, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if inside:
+                break
+            inside = version_tuple((line.split() + [""])[1]) == version_tuple(version)
+        elif inside and line.lstrip().startswith(("- ", "* ")):
+            out.append(line.lstrip()[2:].strip())
+        elif inside and out and line.startswith("  ") and line.strip():
+            out[-1] += " " + line.strip()          # продолжение пункта на следующей строке
+    return out[:12]
+
+
+def check_latest():
+    """Спрашивает репозиторий: какая версия в ветке сервера и что в ней нового. Только сеть, без Lock."""
+    v = latest_version()
+    if not v:
+        raise RuntimeError("в репозитории не нашёлся номер версии shield")
+    notes = []
+    if version_tuple(v) > version_tuple(VERSION):
+        try:
+            text = http_get_any([m + CHANGELOG_FILE for m in self_mirrors()], timeout=20, limit=65536)
+            notes = release_notes(text, v)
+        except Exception:
+            pass                               # без описания обойдёмся: главное — номер версии
+    return v, notes
+
+
+_fresh = {}                      # ответ проверки версии в этом процессе (меню проверяет в фоне)
+
+
+def remember_latest(v, notes, save=True):
+    """Запоминает ответ check_latest. Из фонового потока — save=False: meta пишет только основной поток."""
+    if not v:
+        return
+    _fresh["latest"] = (v, notes or [], now())
+    if save:
+        with Lock():
+            m = load_meta()
+            m["latest"], m["latest_notes"], m["latest_at"] = _fresh["latest"]
+            save_meta(m)
+
+
+def known_latest(meta=None):
+    """Последняя известная версия в репозитории: (версия, что нового, когда проверено)."""
+    if meta is None:
+        meta = load_meta()
+        if "latest" in _fresh:
+            return _fresh["latest"]
+    return meta.get("latest"), meta.get("latest_notes") or [], meta.get("latest_at")
+
+
 def newer_version(meta=None):
-    v = (meta or load_meta()).get("latest")
+    v = known_latest(meta)[0]
     return v if v and version_tuple(v) > version_tuple(VERSION) else None
 
 
@@ -1897,14 +1954,14 @@ class TUI:
              "Ваши сети для блокировки входа в дополнение к спискам."),
             ("6", "Статистика", ("", 0), "Попытки входа и выхода по часам, дням, месяцам."),
             ("7", "Топ-30 сканеров", ("", 0), "Кто чаще всего стучался к серверу."),
-            ("8", "Настройки и обновление", ("↑ " + newer_version(meta), self.WARN) if newer_version(meta) else ("", 0),
+            ("8", "Настройки и обновление", ("↑ " + newer_version(), self.WARN) if newer_version() else ("", 0),
              "Обновить shield, журнал попыток, срок хранения статистики, порты SSH."),
             ("9", "Удалить защиту", ("", 0), "Полностью удалить shield с сервера."),
             ("0", "Выход", ("", 0), ""),
         ]
 
     def draw_main(self, items, sel):
-        dims = self.frame("↑↓ · Enter · 1-9 сразу · 0 выход")
+        dims = self.frame("↑↓ · Enter · 1-9 сразу · U обновление shield · 0 выход")
         if not dims:
             return
         h, w = dims
@@ -1945,9 +2002,10 @@ class TUI:
         if meta.get("last_error"):
             self.put(y, x, "! " + meta["last_error"], self.ERR, iw)
         y += 1
-        nv = newer_version(meta)
+        nv = newer_version()
         if nv:
-            self.put(y, x, "Есть новая версия shield %s — меню 8 → «Обновить shield»" % nv, self.WARN, iw)
+            line = "Вышла версия shield %s (у вас %s) — нажмите U, чтобы обновить" % (nv, VERSION)
+            self.put(y, x, line if len(line) <= iw else "Вышла версия %s — нажмите U" % nv, self.WARN, iw)
         else:
             self.put(y, x, "сведения от %s · обновляются сами раз в 3 мин" % fmt_ts(meta.get("collected_at")),
                      self.DIM, iw)
@@ -1955,6 +2013,12 @@ class TUI:
             self.put(top + bh - 2, x, "▸ " + items[sel][3], self.KEY, iw)
 
     def run(self):
+        def look():                            # проверка версии не должна задерживать меню
+            try:
+                remember_latest(*check_latest(), save=False)
+            except Exception:
+                pass
+        threading.Thread(target=look, daemon=True).start()
         try:
             return self.loop()
         except TUIExit as e:
@@ -1968,6 +2032,9 @@ class TUI:
             self.s.refresh()
             k, ch = self.getkey()
             if k is None:
+                continue
+            if ch == "u":
+                self.upgrade_screen()
                 continue
             sel, key = self.nav(k, ch, items, sel)
             if key == "0":
@@ -2275,7 +2342,8 @@ class TUI:
             "4": "Порты, открытые всегда в дополнение к найденным SSH-портам. Нужно, если SSH на "
                  "нестандартном порту и автоопределение его не нашло.",
             "5": "Удалить всю накопленную статистику.",
-            "6": "Скачать свежую версию shield и установить. Настройки, списки и статистика сохраняются.",
+            "6": "Проверить, вышла ли новая версия shield, посмотреть, что в ней нового, и установить. "
+                 "Настройки, списки и статистика сохраняются.",
             "0": ""}
         while True:
             cfg = load_config()
@@ -2349,8 +2417,83 @@ class TUI:
                 if self.confirm("Удалить всю статистику?"):
                     self.run_op(clear_stats, "Статистика очищена")
             elif key == "6":
-                if self.confirm("Обновить shield? Меню закроется, настройки сохранятся"):
+                self.upgrade_screen()
+
+    # ── обновление программы ──
+    def check_now(self):
+        v, notes = check_latest()
+        remember_latest(v, notes)
+        return v
+
+    def upgrade_screen(self):
+        sel = 0
+        while True:
+            nv, br = newer_version(), current_branch()
+            latest, notes, at = known_latest()
+            items = [("1", "Обновить до " + nv if nv else "Установить заново", ("", 0)),
+                     ("2", "Проверить сейчас", ("", 0)),
+                     ("0", "Назад", ("", 0))]
+            descs = {"1": "Скачать и установить. Меню закроется на время установки и откроется снова. "
+                          "Настройки, списки и статистика сохраняются.",
+                     "2": "Спросить репозиторий, какая версия последняя. Меню проверяет это само при "
+                          "открытии и при каждом обновлении списков.",
+                     "0": ""}
+            dims = self.frame("↑↓ · Enter · 1-2 сразу · 0 назад")
+            if dims:
+                h, w = dims
+                top, bh, lw = 1, h - 4, 34
+                self.box(top, 0, bh, lw, "ОБНОВЛЕНИЕ")
+                self.menu(top + 1, 1, lw - 2, items, sel)
+                rx, rw = lw + 1, w - lw - 1
+                self.box(top, rx, bh, rw, "Обновление shield")
+                x, y, iw = rx + 2, top + 1, rw - 4
+                if nv:
+                    state, attr = "вышла версия %s" % nv, self.WARN
+                elif latest:
+                    state, attr = "установлена последняя версия", self.OK
+                else:
+                    state, attr = "ещё не проверялось", self.DIM
+                for label, val, a in (("Установлена", "%s%s" % (VERSION, "" if br == "main" else " · ветка " + br), 0),
+                                      ("В репозитории", state, attr),
+                                      ("Проверено", fmt_ts(at) if at else "—", 0),
+                                      ("Источник", "github.com/%s" % REPO, 0)):
+                    self.put(y, x, label, self.DIM)
+                    self.put(y, x + 16, val, a, iw - 16)
+                    y += 1
+                y += 1
+                if nv and notes:
+                    self.put(y, x, "Что нового в %s:" % nv, self.B)
+                    y += 1
+                    lines = [("• " if not i else "  ") + part
+                             for n in notes for i, part in enumerate(textwrap.wrap(n, iw - 2))]
+                    room = top + bh - 5 - y                # внизу — место под пояснение к пункту меню
+                    if len(lines) > room:
+                        lines = lines[:max(room - 1, 0)] + ["  … полностью: CHANGELOG.md в репозитории"]
+                    for part in lines:
+                        self.put(y, x, part, 0, iw)
+                        y += 1
+                    y += 1
+                for part in textwrap.wrap(descs.get(items[sel][0], ""), iw):
+                    if y < top + bh - 1:
+                        self.put(y, x, part, self.KEY)
+                        y += 1
+            self.s.refresh()
+            k, ch = self.getkey()
+            if k is None:
+                continue
+            sel, key = self.nav(k, ch, items, sel)
+            if key == "0":
+                return
+            if key == "1":
+                q = "Обновить shield %s → %s?" % (VERSION, nv) if nv else "Установить shield %s заново?" % VERSION
+                if self.confirm(q + " Меню закроется на время установки"):
                     raise TUIExit("upgrade")
+            elif key == "2":
+                self.say("Проверяю версию в репозитории…", self.WARN)
+                if self.run_op(self.check_now, lock=False):
+                    nv = newer_version()
+                    self.say("Вышла версия %s — пункт 1, чтобы обновить." % nv if nv
+                             else "У вас последняя версия: %s." % VERSION, self.WARN if nv else self.OK)
 
 
 def setup_locale():
@@ -2379,7 +2522,13 @@ def tui():
     elif res and res.startswith("upgrade"):
         rc = cmd_upgrade(res.split()[1:])
         if rc == 0:
-            info("Меню: shield")
+            try:
+                input("  Нажмите Enter, чтобы вернуться в меню ")
+                sys.stdout.flush()
+                os.execv(SELF, [SELF])         # меню уже новой версии
+            except (EOFError, KeyboardInterrupt, OSError):
+                print()
+                info("Меню: shield")
         return rc
     return 0
 
@@ -2403,6 +2552,7 @@ HELP = """shield %s — защита сервера от сканеров гос
   shield stats               статистика текстом
   shield top                 топ-30 сканеров
   shield upgrade [ВЕТКА]     обновить программу (настройки сохраняются); ветка — для тестов
+  shield upgrade --check     узнать, вышла ли новая версия
   shield uninstall [--keep-data]        удалить
 
 Данные: RIPE NCC; github.com/C24Be/AS_Network_List (BSD-2), спасибо автору C24Be.""" % VERSION
@@ -2436,6 +2586,8 @@ def cmd_status():
     print("  Автообновление:          %s, следующее %s" % (yn(autoupdate_enabled()), next_update()))
     print("  Исключения / свои:       %d / %d" % (len(read_user_entries(ALLOW_FILE)),
                                                  len(read_user_entries(CUSTOM_FILE))))
+    if newer_version(meta):
+        print("  " + _c("33", "Вышла версия %s" % newer_version(meta)) + " — обновить: shield upgrade")
     if meta.get("auto_rollback"):
         print("  " + _c("33", "Автооткат защиты был: ") + fmt_ts(meta["auto_rollback"]))
     if meta.get("last_error"):
@@ -2577,7 +2729,18 @@ def cmd_vk(rest):
 
 def cmd_upgrade(rest):
     """Скачивает install.sh из репозитория и запускает его в режиме обновления.
-    shield upgrade [ВЕТКА] — перейти на другую ветку (например, тестовую dev или обратно main)."""
+    shield upgrade [ВЕТКА] — перейти на другую ветку (например, тестовую dev или обратно main).
+    shield upgrade --check — только узнать, вышла ли новая версия."""
+    if "--check" in rest:
+        v, notes = check_latest()
+        remember_latest(v, notes)
+        if not newer_version():
+            ok("Установлена последняя версия: %s" % VERSION)
+            return 0
+        warn("Вышла версия %s (установлена %s). Обновить: shield upgrade" % (v, VERSION))
+        for n in notes:
+            print("    • " + n)
+        return 0
     branch = rest[0] if rest else current_branch()
     if not BRANCH_RE.match(branch) or ".." in branch:
         raise RuntimeError("странное имя ветки: %s" % branch)

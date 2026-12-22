@@ -33,11 +33,13 @@ AmneziaWG), который ставится рядом с VPN на хост с U
 ## 2. Структура репозитория
 
 ```
-shield.py     ~2700 строк, весь продукт: CLI + curses-TUI + nftables + сборка списков + статистика. Только stdlib.
+shield.py     ~2850 строк, весь продукт: CLI + curses-TUI + nftables + сборка списков + статистика. Только stdlib.
 categories.json  описание списков (компании → asn/org/domains/url/country); сервер подтягивает свежее при update.
 install.sh    установщик/обновлятор: пакеты, /opt/shield, systemd-юниты, rsyslog-фильтр, первичная настройка.
 tests/        unittest без зависимостей и без сети; `nft -c` — если от root.
-.github/workflows/check.yml  CI: синтаксис shield.py, install.sh, categories.json.
+.github/workflows/check.yml  CI: синтаксис shield.py, install.sh, categories.json; раздел версии в CHANGELOG.md.
+.github/workflows/release.yml  тег vX.Y.Z → релиз на GitHub с описанием из CHANGELOG.md.
+CHANGELOG.md  что нового по версиям («## X.Y.Z — дата», пункты «- …»); раздел новой версии shield показывает в меню.
 README.md     пользовательская документация (рус.).
 LICENSE       BSD-2-Clause.
 AGENTS.md     этот файл.
@@ -52,7 +54,8 @@ docs/         lists.md (как устроены списки); PLAN-*.md (пла
 **Ветки.** `main` = канал обновлений: серверы 1.1 тянут `categories.json` из своей ветки при каждом
 `shield update`, установка и `shield upgrade` — тоже. Ветка сервера хранится в `/opt/shield/branch`
 (`current_branch()`/`self_mirrors()`). Разработка — в `dev`, тест на сервере `shield upgrade dev`, после
-проверки — слияние в `main`, тег `vX.Y.Z`. В `main` напрямую не коммитить.
+проверки — слияние в `main`, тег `vX.Y.Z` (по тегу `release.yml` сам создаёт релиз). В `main` напрямую не коммитить.
+Новая версия = `VERSION` в `shield.py` + раздел в `CHANGELOG.md`: серверы узнают о ней по `VERSION` в своей ветке.
 
 Python-зависимости запрещено добавлять
 без обсуждения: программа должна работать на «голом» сервере с системным `python3` (3.10 на Ubuntu 22.04).
@@ -114,6 +117,10 @@ systemd-юниты (тексты — внутри `install.sh`):
    Мутации — через `run_op` (под `Lock`).
 9. **CLI**: `status, on, off, out, vk, update, rollback, check, allow, block, stats, top, upgrade,
    apply, collect, uninstall`. `upgrade` качает `install.sh` и запускает с `SHIELD_UPGRADE=1`.
+10. **Новая версия**: `check_latest` (номер из `shield.py` ветки сервера + пункты из `CHANGELOG.md`) вызывается
+    при каждом `update_lists`, в фоне при открытии меню и по `shield upgrade --check`; ответ — в meta
+    (`latest`, `latest_notes`, `latest_at`). Фоновый поток meta не пишет (`remember_latest(save=False)`).
+    Экран `upgrade_screen` (клавиша U на главном, меню 8 → 6) → `TUIExit("upgrade")` → `cmd_upgrade` → `execv` меню.
 
 ### Сгенерированная таблица `inet shield`
 
@@ -185,6 +192,8 @@ python3 -m unittest discover -s tests -v        # от root дополнител
       проскочить — их закрывает усиленный режим (`ru-shield`).
 - [ ] Нагрузка на RIPE при большом числе серверов: кэш ASN 20 ч, организаций 7 дней; при росте — подумать
       о публикации готовых списков.
+- [ ] Яндекс: узлы CDN и офисы в сетях других операторов заданы в `categories.json` списком `cidr` (по базе RIPE
+      на 2026-12-22) — сам не обновляется, пересматривать при ревизии списков. Узлы без записи в RIPE не закрыты.
 - [ ] Статистика выхода не разбита по категориям (видно только адрес; категория — через `shield check`).
 
 ---
