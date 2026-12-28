@@ -38,7 +38,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from contextlib import closing
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # ─── пути ────────────────────────────────────────────────────────────────────
 SELF = "/usr/local/bin/shield"
@@ -662,9 +662,9 @@ class Sources:
     """Загрузка сетей с кэшем на диске. При сбое источника берётся последняя удачная копия,
     если она не старше CACHE_STALE, — так один недоступный сервис не ломает обновление."""
 
-    def __init__(self, fetchers=None, cache_dir=CACHE_DIR):
+    def __init__(self, fetchers=None, cache_dir=None):
         self.fetchers = fetchers or FETCHERS
-        self.cache_dir = cache_dir
+        self.cache_dir = cache_dir or CACHE_DIR    # путь берётся при вызове, а не при загрузке модуля
         self.mem, self.warnings = {}, []
 
     def _path(self, kind, key):
@@ -2520,7 +2520,12 @@ def tui():
     if res == "removed":
         ok("shield удалён: правила сняты, таймеры отключены, файлы удалены.")
     elif res and res.startswith("upgrade"):
-        rc = cmd_upgrade(res.split()[1:])
+        try:
+            rc = cmd_upgrade(res.split()[1:])
+        except Exception as e:                 # нет сети и т. п. — как у команды shield upgrade
+            err(str(e))
+            info("Меню: shield")
+            return 1
         if rc == 0:
             try:
                 input("  Нажмите Enter, чтобы вернуться в меню ")
@@ -2873,7 +2878,13 @@ def main():
         return 1
     ensure_files()
     if not a:
-        return tui()
+        try:
+            return tui()
+        except KeyboardInterrupt:
+            # Ctrl+C в меню или во время установки из него: curses уже вернул терминал в обычный вид.
+            # Прочие ошибки меню не глушим — по ним нужен полный отчёт.
+            print(flush=True)
+            os._exit(130)
     cmd, rest = a[0], a[1:]
     commands = {
         "status": cmd_status, "on": lambda: cmd_on(rest), "off": lambda: cmd_off(rest),
